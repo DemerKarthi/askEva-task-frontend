@@ -3,13 +3,6 @@ import { Users, UserCheck, UserPlus, Building2, AlertCircle } from 'lucide-react
 import { motion, AnimatePresence } from 'framer-motion';
 import { format } from 'date-fns';
 
-// Dependencies and Data Mock
-import {
-  activityTimelineData,
-  announcementsData
-} from '@/mocks/dashboardData';
-
-// Services
 import { fetchDashboardStats, fetchRecentJoiners } from '../../services/dashboardService';
 
 // Components
@@ -229,15 +222,13 @@ const Dashboard = () => {
 
               <div className="md:col-span-4 lg:col-span-4 h-full flex flex-col gap-4">
                 <div className="flex-1">
-                  {/* Static UI - Mock Data Preserved */}
-                  <ActivityTimeline data={activityTimelineData} />
+                  <ActivityTimeline />
                 </div>
               </div>
 
               <div className="md:col-span-4 lg:col-span-4 h-full flex flex-col gap-4">
                 <div className="flex-1">
-                  {/* Static UI - Mock Data Preserved */}
-                  <Announcements data={announcementsData} />
+                  <Announcements />
                 </div>
                 <div className="h-[220px]">
                   <QuickActions />

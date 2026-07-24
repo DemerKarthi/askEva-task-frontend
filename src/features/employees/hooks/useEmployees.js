@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { fetchEmployees, createEmployee as apiCreate, updateEmployee as apiUpdate, deleteEmployee as apiDelete } from '@/services/employee.service';
 import { toast } from 'sonner';
+import { downloadCSV } from '@/utils/csvExport';
 
 export const useEmployees = () => {
   const [employees, setEmployees] = useState([]);
@@ -99,6 +100,45 @@ export const useEmployees = () => {
     setPagination(prev => ({ ...prev, pageIndex: 0 }));
   };
 
+  const exportFilteredEmployees = async () => {
+    const loadingToast = toast.loading('Generating export...');
+    try {
+      const query = {
+        page: 1,
+        limit: 0, // Bypass pagination on backend
+        search: searchQuery,
+        department: filters.department,
+        status: filters.status,
+        role: filters.role
+      };
+
+      if (sorting.length > 0) {
+        query.sortBy = sorting[0].id;
+        query.sortOrder = sorting[0].desc ? 'desc' : 'asc';
+      }
+
+      const { employees: fetchedData } = await fetchEmployees(query);
+
+      const records = fetchedData.map(emp => ({
+        'Employee ID': emp._id,
+        'Full Name': emp.name,
+        'Email': emp.email,
+        'Phone Number': emp.phoneNumber || 'N/A',
+        'Department': emp.department,
+        'Designation / Role': emp.designation,
+        'Employment Status': emp.status,
+        'Join Date': emp.joiningDate ? new Date(emp.joiningDate).toLocaleDateString() : 'N/A'
+      }));
+
+      const dateStr = new Date().toISOString().split('T')[0];
+      downloadCSV(records, `employees-${dateStr}.csv`);
+      toast.success('Export completed successfully', { id: loadingToast });
+    } catch (err) {
+      console.error('Export failed:', err);
+      toast.error('Failed to export data', { id: loadingToast });
+    }
+  };
+
   // Derive filter options based on rigid UI rules or available schema values
   const filterOptions = useMemo(() => {
     return {
@@ -126,6 +166,7 @@ export const useEmployees = () => {
     addEmployee,
     updateEmployee,
     deleteEmployee,
-    refreshData: loadData
+    refreshData: loadData,
+    exportFilteredEmployees
   };
 };

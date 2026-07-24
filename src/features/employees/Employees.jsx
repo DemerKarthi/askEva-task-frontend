@@ -33,7 +33,8 @@ const Employees = () => {
     deleteEmployee,
     loading,
     error,
-    refreshData
+    refreshData,
+    exportFilteredEmployees
   } = useEmployees();
 
   // Modals state
@@ -123,6 +124,7 @@ const Employees = () => {
           setFilters={setFilters}
           filterOptions={filterOptions}
           resetFilters={resetFilters}
+          onExport={exportFilteredEmployees}
         />
         
         <div className="p-4 bg-gray-50/50">

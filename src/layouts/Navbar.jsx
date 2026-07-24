@@ -1,9 +1,16 @@
-import React from 'react';
-import { Search, Bell, Sun, User } from 'lucide-react';
+import React, { useState } from 'react';
+import { Search, Sun, Moon } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
+import { useTheme } from '../context/ThemeContext';
+import MyProfileDialog from '../components/common/MyProfileDialog';
+import NotificationDropdown from './components/NotificationDropdown';
+import ProfileDropdown from './components/ProfileDropdown';
 
 const Navbar = () => {
   const { user } = useAuth();
+  const { theme, toggleTheme } = useTheme();
+  
+  const [showProfileDialog, setShowProfileDialog] = useState(false);
 
   return (
     <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-border bg-surface px-6 shadow-sm">
@@ -29,23 +36,26 @@ const Navbar = () => {
 
         {/* Actions */}
         <div className="flex items-center gap-2">
-          <button className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-gray-100 text-gray-500 transition-colors">
-            <Sun className="h-5 w-5" />
+          {/* Theme Toggle */}
+          <button 
+            onClick={toggleTheme} 
+            className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 transition-colors"
+          >
+            {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
           </button>
           
-          <button className="relative flex h-9 w-9 items-center justify-center rounded-full hover:bg-gray-100 text-gray-500 transition-colors">
-            <Bell className="h-5 w-5" />
-            <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-red-500 border-2 border-surface"></span>
-          </button>
-
-          {/* Profile Dropdown Placeholder */}
-          <button className="ml-2 flex items-center gap-2 rounded-full p-1 hover:bg-gray-100 transition-colors">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white">
-              {user?.name?.charAt(0) || <User className="h-4 w-4" />}
-            </div>
-          </button>
+          <NotificationDropdown />
+          
+          <ProfileDropdown onOpenProfileDialog={() => setShowProfileDialog(true)} />
         </div>
       </div>
+      
+      {/* Profile Dialog */}
+      <MyProfileDialog 
+        isOpen={showProfileDialog}
+        onClose={() => setShowProfileDialog(false)}
+        user={user}
+      />
     </header>
   );
 };

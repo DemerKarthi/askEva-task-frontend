@@ -8,7 +8,8 @@ const EmployeeToolbar = ({
   filters, 
   setFilters, 
   filterOptions, 
-  resetFilters 
+  resetFilters,
+  onExport 
 }) => {
   return (
     <div className="flex flex-col lg:flex-row gap-4 p-4 bg-white border-b border-gray-200">
@@ -64,7 +65,7 @@ const EmployeeToolbar = ({
           Reset
         </Button>
         
-        <Button variant="outline" className="text-gray-600 border-gray-200 hover:bg-gray-50 flex items-center gap-2 hidden sm:flex">
+        <Button variant="outline" onClick={onExport} className="text-gray-600 border-gray-200 hover:bg-gray-50 flex items-center gap-2 hidden sm:flex">
           <Download className="h-4 w-4" />
           Export
         </Button>
